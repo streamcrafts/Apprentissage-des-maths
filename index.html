@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Les Maths de Lukas 🦕</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#2ECC71;--green-dark:#27AE60;
+  --orange:#F39C12;--orange-dark:#D68910;
+  --red:#E74C3C;--red-dark:#C0392B;
+  --purple:#9B59B6;--purple-dark:#7D3C98;
+  --blue:#3498DB;--blue-dark:#2980B9;
+  --teal:#1ABC9C;--teal-dark:#17A589;
+  --pink:#E91E63;--pink-dark:#C2185B;
+  --yellow:#F1C40F;--yellow-dark:#D4AC0D;
+  --bg:#FFFBF0;
+}
+body{
+  background:var(--bg);font-family:'Nunito',sans-serif;min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;
+  background-image:radial-gradient(circle at 15% 15%,#d4f5e9 0%,transparent 40%),
+                   radial-gradient(circle at 85% 85%,#fde8c8 0%,transparent 40%);
+}
+#app{width:100%;max-width:600px;min-height:100vh;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+
+/* HEADER */
+.header{width:100%;display:flex;justify-content:space-between;align-items:center}
+.score-pill{background:var(--green);color:white;font-size:20px;font-weight:900;padding:10px 22px;border-radius:30px;box-shadow:0 4px 0 var(--green-dark);font-family:'Fredoka One',cursive;letter-spacing:1px}
+.progress-dots{display:flex;gap:8px}
+.dot{width:16px;height:16px;border-radius:50%;background:#D5F5E3;transition:background .3s,transform .2s}
+.dot.done{background:var(--green-dark)}.dot.current{background:var(--green);transform:scale(1.3)}
+
+/* BADGE */
+.type-badge{font-family:'Fredoka One',cursive;font-size:15px;letter-spacing:1px;padding:7px 20px;border-radius:20px;color:white;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.type-count {background:var(--blue);  box-shadow:0 3px 0 var(--blue-dark)}
+.type-assoc {background:var(--purple);box-shadow:0 3px 0 var(--purple-dark)}
+.type-add   {background:var(--orange);box-shadow:0 3px 0 var(--orange-dark)}
+.type-sub   {background:var(--red);   box-shadow:0 3px 0 var(--red-dark)}
+.type-cmp   {background:var(--teal);  box-shadow:0 3px 0 var(--teal-dark)}
+.type-seq   {background:var(--pink);  box-shadow:0 3px 0 var(--pink-dark)}
+.type-egg   {background:var(--yellow);box-shadow:0 3px 0 var(--yellow-dark);color:#333}
+.type-share {background:#8E44AD;      box-shadow:0 3px 0 #6C3483}
+
+/* CARD */
+.dino-card{width:100%;background:white;border-radius:24px;border:3px solid #A9DFBF;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 6px 0 #A9DFBF;min-height:160px}
+.dino-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:60px;align-items:center}
+.dino-emoji{line-height:1;animation:dinoIn .3s ease both}
+@keyframes dinoIn{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.dino-gone{opacity:.15;filter:grayscale(1)}
+.question-label{font-size:21px;font-weight:900;color:#2C3E50;text-align:center;min-height:28px;line-height:1.3}
+
+/* OP ROW */
+.op-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.op-group{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:150px}
+.op-sym{font-size:34px;font-weight:900;font-family:'Fredoka One',cursive;padding:0 4px}
+.op-eq{font-size:34px;font-weight:900;color:#95A5A6;font-family:'Fredoka One',cursive}
+
+/* CMP */
+.cmp-wrap{width:100%;display:flex;align-items:center;gap:12px;justify-content:center}
+.cmp-box{background:#F0F3F4;border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-width:110px;flex:1;max-width:200px;cursor:pointer;border:3px solid transparent;transition:border .15s,transform .1s,background .1s;box-shadow:0 4px 0 #D5D8DC;-webkit-tap-highlight-color:transparent}
+.cmp-box:hover{background:#EBF5FB;transform:translateY(-2px)}
+.cmp-box:active{transform:translateY(2px);box-shadow:0 2px 0 #D5D8DC}
+.cmp-box.ok{background:#D5F5E3;border-color:var(--green-dark);box-shadow:0 4px 0 var(--green-dark)}
+.cmp-box.bad{background:#FADBD8;border-color:var(--red);animation:shake .4s}
+.cmp-vs{font-size:26px;font-weight:900;color:#BDC3C7;font-family:'Fredoka One',cursive;flex-shrink:0}
+
+/* SEQ */
+.seq-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.seq-num{font-size:36px;font-weight:900;color:#2C3E50;font-family:'Fredoka One',cursive;min-width:40px;text-align:center}
+.seq-blank{font-size:36px;font-weight:900;color:#BDC3C7;font-family:'Fredoka One',cursive;min-width:40px;text-align:center;border-bottom:4px solid #BDC3C7;padding:0 6px}
+.seq-arrow{font-size:20px;color:#BDC3C7;font-weight:900}
+
+/* EGG */
+.egg-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.egg-icon{font-size:68px;animation:eggWobble 1s infinite}
+@keyframes eggWobble{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.egg-clues{display:flex;flex-direction:column;gap:6px;width:100%}
+.clue{background:#FDFEFE;border:2px dashed #A9DFBF;border-radius:12px;padding:8px 14px;font-size:16px;font-weight:800;color:#2C3E50;text-align:center;animation:clueIn .4s ease both}
+@keyframes clueIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* SHARE */
+.share-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.caves-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cave{background:#F0F3F4;border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;gap:5px;border:2px solid #D5D8DC;min-width:80px}
+.cave-dinos{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:28px}
+
+/* HINT */
+.hint{width:100%;text-align:center;font-size:18px;font-weight:800;color:#95A5A6;min-height:26px}
+.hint.ok{color:var(--green-dark);font-size:21px}.hint.err{color:var(--red);animation:shake .4s}
+
+/* ANSWER GRID */
+.answer-grid{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.ans-btn{background:white;border:3px solid #A9DFBF;border-radius:18px;padding:18px 8px;font-size:28px;font-weight:900;color:#27AE60;cursor:pointer;box-shadow:0 5px 0 #A9DFBF;transition:transform .1s,background .1s;font-family:'Fredoka One',cursive;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent}
+.ans-btn:hover{background:#EAFAF1;transform:translateY(-2px)}
+.ans-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #A9DFBF}
+.ans-btn.ok{background:#D5F5E3;border-color:var(--green-dark);color:var(--green-dark);pointer-events:none;box-shadow:0 5px 0 var(--green-dark)}
+.ans-btn.bad{background:#FADBD8;border-color:var(--red);color:var(--red);animation:shake .4s}
+.ans-btn .dino-row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:28px;max-width:120px}
+
+/* NEXT */
+.next-btn{background:var(--green);color:white;border:none;border-radius:20px;padding:16px 44px;font-size:24px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 var(--green-dark);display:none;font-family:'Fredoka One',cursive;letter-spacing:1px;animation:bounce .6s infinite;-webkit-tap-highlight-color:transparent}
+.next-btn.show{display:block}
+
+/* END */
+#end{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center;padding:20px;gap:16px}
+.end-dinos{font-size:60px;letter-spacing:4px;animation:bounce .8s infinite}
+.end-title{font-size:38px;font-weight:900;color:var(--green-dark);font-family:'Fredoka One',cursive}
+.end-score{font-size:22px;color:#888;font-weight:800}
+.end-score strong{color:var(--orange);font-size:28px}
+.replay-btn{background:var(--green);color:white;border:none;border-radius:20px;padding:18px 44px;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 var(--green-dark);font-family:'Fredoka One',cursive;-webkit-tap-highlight-color:transparent}
+
+/* ANIMS */
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}80%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease both}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="game" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:16px">
+    <div class="header">
+      <div class="score-pill">🦕 <span id="score">0</span> / <span id="total-pts">80</span></div>
+      <div class="progress-dots" id="dots"></div>
+    </div>
+    <div id="type-badge-wrap"></div>
+    <div class="dino-card" id="dino-card">
+      <div class="dino-grid" id="dino-display"></div>
+      <div class="question-label" id="question-label"></div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div id="ans-area"></div>
+    <button class="next-btn" id="nxt">Suivant →</button>
+  </div>
+  <div id="end">
+    <div class="end-dinos">🦕🥚🦖</div>
+    <div class="end-title">Bravo Lukas !</div>
+    <div class="end-score">Tu as eu <strong id="final-score">0</strong> points !</div>
+    <div style="font-size:15px;color:#aaa;font-weight:700">Roquefort est fier de toi 🎉</div>
+    <button class="replay-btn" id="replay-btn">Rejouer !</button>
+  </div>
+</div>
+<script>
+const D='🦕';
+function shuf(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function dinoHTML(n,sz){sz=sz||'36px';return Array(n).fill(null).map((_,i)=>`<span class="dino-emoji" style="font-size:${sz};animation-delay:${i*40}ms">${D}</span>`).join('')}
+function rint(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1))}
+function wrongs3(correct,lo,hi){
+  const s=new Set([correct]);const r=[];let tries=0;
+  while(r.length<3&&tries<200){tries++;const v=rint(lo,hi);if(!s.has(v)&&v>=0){s.add(v);r.push(v)}}
+  return r;
+}
+
+// ── BANKS ─────────────────────────────────────────────────────────────────
+const BANKS={
+  count:[1,2,3,4,5,6,7,8,9,10].map(n=>({n})),
+  assoc:[1,2,3,4,5,6,7,8,9,10].map(n=>({n})),
+  add:[
+    {a:1,b:1},{a:1,b:2},{a:2,b:2},{a:1,b:3},{a:2,b:3},{a:3,b:3},
+    {a:1,b:4},{a:2,b:4},{a:3,b:4},{a:1,b:5},{a:2,b:5},{a:4,b:4},
+    {a:3,b:5},{a:2,b:6},{a:4,b:5}
+  ],
+  sub:[
+    {a:3,b:1},{a:4,b:1},{a:4,b:2},{a:5,b:2},{a:5,b:3},{a:6,b:2},
+    {a:6,b:3},{a:7,b:3},{a:7,b:4},{a:8,b:3},{a:8,b:5},{a:9,b:4},
+    {a:9,b:6},{a:10,b:4},{a:10,b:7}
+  ],
+  cmp:[
+    {x:2,y:5},{x:7,y:3},{x:4,y:4},{x:1,y:6},{x:8,y:5},{x:3,y:9},
+    {x:6,y:2},{x:5,y:5},{x:10,y:7},{x:4,y:8}
+  ],
+  seq:[
+    {nums:[1,2,3,null,5],ans:4},{nums:[2,4,null,8,10],ans:6},
+    {nums:[1,null,3,4,5],ans:2},{nums:[5,6,7,null,9],ans:8},
+    {nums:[3,null,5,6,7],ans:4},{nums:[null,2,3,4,5],ans:1},
+    {nums:[6,7,8,9,null],ans:10},{nums:[4,5,null,7,8],ans:6},
+    {nums:[1,3,null,7,9],ans:5},{nums:[2,null,6,8,10],ans:4}
+  ],
+  egg:[
+    {ans:7,clues:["Je suis plus grand que 5","Je suis plus petit que 9","Je ne suis pas 8"]},
+    {ans:3,clues:["Je suis plus petit que 5","Je suis plus grand que 1","Je ne suis pas 2"]},
+    {ans:9,clues:["Je suis plus grand que 7","Je suis plus petit que 11","Je ne suis pas 10"]},
+    {ans:4,clues:["Je suis plus petit que 6","Je suis plus grand que 2","Je ne suis pas 5"]},
+    {ans:6,clues:["Je suis plus grand que 4","Je suis plus petit que 8","Je ne suis pas 7"]},
+    {ans:2,clues:["Je suis très petit","Je suis plus grand que 1","Je ne suis pas 3"]},
+    {ans:8,clues:["Je suis plus grand que 6","Je suis plus petit que 10","Je ne suis pas 9"]},
+    {ans:5,clues:["Je suis entre 4 et 6","Je ne suis pas 4","Je ne suis pas 6"]},
+  ],
+  share:[
+    {total:4,caves:2,ans:2},{total:6,caves:2,ans:3},{total:8,caves:2,ans:4},
+    {total:6,caves:3,ans:2},{total:9,caves:3,ans:3},{total:10,caves:2,ans:5}
+  ]
+};
+
+const TYPE_META={
+  count:{label:'🔢 Compter',     cls:'type-count'},
+  assoc:{label:'🔗 Reconnaître', cls:'type-assoc'},
+  add:  {label:'➕ Additionner', cls:'type-add'},
+  sub:  {label:'➖ Soustraire',  cls:'type-sub'},
+  cmp:  {label:'⚖️ Comparer',   cls:'type-cmp'},
+  seq:  {label:'🔢 La suite',   cls:'type-seq'},
+  egg:  {label:'🥚 Œuf mystère',cls:'type-egg'},
+  share:{label:'🏠 Partager',   cls:'type-share'},
+};
+
+let order=[],idx=0,score=0,cur=null,eggPhase=0;
+
+document.getElementById('nxt').onclick=()=>{idx++;loadQ()};
+document.getElementById('replay-btn').onclick=()=>start();
+
+function start(){
+  const types=['count','assoc','add','sub','cmp','seq','egg','share'];
+  order=shuf(types.map(t=>{
+    const q=Object.assign({},shuf(BANKS[t])[0],{type:t});
+    if(t==='count') q.wrong=wrongs3(q.n,1,10);
+    if(t==='assoc') q.wrong=wrongs3(q.n,1,10);
+    if(t==='add'){const c=q.a+q.b;q.wrong=wrongs3(c,Math.max(1,c-3),c+4)}
+    if(t==='sub'){const c=q.a-q.b;q.wrong=wrongs3(c,Math.max(1,c-2),c+4)}
+    if(t==='seq'){q.wrong=wrongs3(q.ans,1,10)}
+    if(t==='egg'){q.wrong=wrongs3(q.ans,1,10)}
+    if(t==='share'){q.wrong=wrongs3(q.ans,1,Math.max(6,q.ans+3))}
+    return q;
+  }));
+  idx=0;score=0;
+  document.getElementById('score').textContent=0;
+  document.getElementById('total-pts').textContent=order.length*10;
+  document.getElementById('game').style.display='flex';
+  document.getElementById('end').style.display='none';
+  buildDots();loadQ();
+}
+
+function buildDots(){
+  const d=document.getElementById('dots');d.innerHTML='';
+  order.forEach((_,i)=>{
+    const e=document.createElement('div');
+    e.className='dot'+(i===0?' current':'');e.id='dd'+i;d.appendChild(e);
+  });
+}
+function updDots(){
+  order.forEach((_,i)=>{
+    const e=document.getElementById('dd'+i);if(!e)return;
+    e.className='dot'+(i<idx?' done':i===idx?' current':'');
+  });
+}
+
+function loadQ(){
+  if(idx>=order.length){showEnd();return}
+  cur=order[idx];eggPhase=0;
+  updDots();
+  document.getElementById('nxt').className='next-btn';
+  document.getElementById('hint').className='hint';
+  document.getElementById('hint').textContent='';
+  const meta=TYPE_META[cur.type];
+  document.getElementById('type-badge-wrap').innerHTML=`<div class="type-badge ${meta.cls} pop">${meta.label}</div>`;
+  renderQ();
+}
+
+function setHint(txt){document.getElementById('hint').textContent=txt}
+
+function renderQ(){
+  const disp=document.getElementById('dino-display');
+  const ql=document.getElementById('question-label');
+  const card=document.getElementById('dino-card');
+  const area=document.getElementById('ans-area');
+  area.innerHTML='';disp.innerHTML='';ql.textContent='';
+  card.style.minHeight='160px';
+  const t=cur.type;
+
+  if(t==='count'){
+    disp.innerHTML=dinoHTML(cur.n);
+    ql.textContent='Combien de dinosaures ?';
+    setHint('Compte les dinos et choisis le bon chiffre !');
+    numGrid(cur.n,cur.wrong);
+  }
+  else if(t==='assoc'){
+    disp.innerHTML=`<span style="font-size:82px;font-family:'Fredoka One',cursive;color:var(--purple);line-height:1" class="pop">${cur.n}</span>`;
+    ql.textContent='Quel groupe a ce nombre de dinos ?';
+    setHint('Trouve le groupe avec ce nombre !');
+    dinoGroupGrid(cur.n,cur.wrong);
+  }
+  else if(t==='add'){
+    const c=cur.a+cur.b;
+    disp.innerHTML=`<div class="op-row">
+      <div class="op-group">${dinoHTML(cur.a,'32px')}</div>
+      <span class="op-sym" style="color:var(--orange)">+</span>
+      <div class="op-group">${dinoHTML(cur.b,'32px')}</div>
+      <span class="op-eq">=</span>
+      <span style="font-size:42px;color:#BDC3C7;font-family:'Fredoka One',cursive">?</span>
+    </div>`;
+    ql.textContent=`${cur.a} + ${cur.b} = ?`;
+    card.style.minHeight='175px';
+    setHint('Compte tous les dinos ensemble !');
+    numGrid(c,cur.wrong);
+  }
+  else if(t==='sub'){
+    const c=cur.a-cur.b;
+    let dh='';
+    for(let i=0;i<cur.a;i++){
+      const gone=i>=(cur.a-cur.b);
+      dh+=`<span class="dino-emoji${gone?' dino-gone':''}" style="font-size:32px;animation-delay:${i*40}ms">${D}</span>`;
+    }
+    disp.innerHTML=`<div class="op-row">
+      <div class="op-group" style="max-width:200px">${dh}</div>
+      <span class="op-sym" style="color:var(--red)">−</span>
+      <span style="font-size:40px;font-family:'Fredoka One',cursive;color:var(--red)">${cur.b}</span>
+      <span class="op-eq">=</span>
+      <span style="font-size:40px;color:#BDC3C7;font-family:'Fredoka One',cursive">?</span>
+    </div>`;
+    ql.textContent=`${cur.a} − ${cur.b} = ?`;
+    card.style.minHeight='175px';
+    setHint('Les dinos grisés sont partis… combien restent ?');
+    numGrid(c,cur.wrong);
+  }
+  else if(t==='cmp'){
+    disp.innerHTML='';
+    ql.textContent='Appuie sur le groupe le plus grand !';
+    card.style.minHeight='130px';
+    setHint('Quel côté a le plus de dinos ?');
+    cmpButtons(cur.x,cur.y);
+  }
+  else if(t==='seq'){
+    let h='<div class="seq-row">';
+    cur.nums.forEach((v,i)=>{
+      if(i>0)h+=`<span class="seq-arrow">›</span>`;
+      h+=v===null?`<span class="seq-blank">?</span>`:`<span class="seq-num">${v}</span>`;
+    });
+    h+='</div>';
+    disp.innerHTML=h;
+    ql.textContent='Quel nombre manque ?';
+    setHint('Observe la suite et trouve le nombre manquant !');
+    numGrid(cur.ans,cur.wrong);
+  }
+  else if(t==='egg'){
+    disp.innerHTML=`<div class="egg-wrap"><div class="egg-icon" id="egg-icon">🥚</div><div class="egg-clues" id="egg-clues"></div></div>`;
+    ql.textContent="Quel nombre se cache dans l'œuf ?";
+    card.style.minHeight='230px';
+    revealEggClue(true);
+  }
+  else if(t==='share'){
+    let cavesHtml='<div class="caves-row">';
+    for(let i=0;i<cur.caves;i++) cavesHtml+=`<div class="cave"><span style="font-size:26px">🏠</span><div class="cave-dinos" id="cave-${i}"></div></div>`;
+    cavesHtml+='</div>';
+    disp.innerHTML=`<div class="share-wrap">
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:3px">${dinoHTML(cur.total,'26px')}</div>
+      <div style="font-size:16px;font-weight:800;color:#7F8C8D">à répartir dans ${cur.caves} grottes égales</div>
+      ${cavesHtml}
+    </div>`;
+    ql.textContent=`${cur.total} ÷ ${cur.caves} = ? dinos par grotte`;
+    card.style.minHeight='210px';
+    setHint('Combien de dinos dans chaque grotte ?');
+    numGrid(cur.ans,cur.wrong);
+  }
+}
+
+// ── EGG ───────────────────────────────────────────────────────────────────
+function revealEggClue(first){
+  const container=document.getElementById('egg-clues');
+  if(!container)return;
+  if(eggPhase<cur.clues.length){
+    const el=document.createElement('div');
+    el.className='clue';el.textContent='💡 '+cur.clues[eggPhase];
+    container.appendChild(el);eggPhase++;
+  }
+  if(first||eggPhase===1){
+    setHint(eggPhase<cur.clues.length?'Un indice ! Tu as une idée ?':'Lis tous les indices !');
+    numGrid(cur.ans,cur.wrong);
+  }
+}
+
+// ── CMP ───────────────────────────────────────────────────────────────────
+function cmpButtons(x,y){
+  const area=document.getElementById('ans-area');
+  const bigger=x>y?'left':x<y?'right':'equal';
+  const wrap=document.createElement('div');
+  wrap.className='cmp-wrap';
+
+  const makeBox=(n,side)=>{
+    const box=document.createElement('div');box.className='cmp-box';
+    box.innerHTML=dinoHTML(n,'28px');
+    box.onclick=()=>{
+      const correct=bigger==='equal'||(side==='left'&&bigger==='left')||(side==='right'&&bigger==='right');
+      if(correct){
+        box.classList.add('ok');
+        wrap.querySelectorAll('.cmp-box').forEach(b=>b.onclick=null);
+        addScore();
+        const h=document.getElementById('hint');h.className='hint ok';
+        h.textContent=bigger==='equal'?`Égalité ! Les deux ont ${x} dinos ! 🎉`:`Bravo ! ${Math.max(x,y)} > ${Math.min(x,y)} ! 🎉`;
+        document.getElementById('nxt').className='next-btn show';
+      } else {
+        box.classList.add('bad');
+        const h=document.getElementById('hint');h.className='hint err';
+        h.textContent='Pas celui-là… compte bien les deux côtés !';
+        setTimeout(()=>{box.classList.remove('bad');h.className='hint';h.textContent='Quel côté a le plus de dinos ?'},700);
+      }
+    };
+    return box;
+  };
+  const vs=document.createElement('div');vs.className='cmp-vs';vs.textContent='VS';
+  wrap.appendChild(makeBox(x,'left'));wrap.appendChild(vs);wrap.appendChild(makeBox(y,'right'));
+  area.appendChild(wrap);
+}
+
+// ── NUM GRID ──────────────────────────────────────────────────────────────
+function numGrid(correct,wrongArr,container){
+  const area=container||document.getElementById('ans-area');
+  const grid=document.createElement('div');grid.className='answer-grid';
+  shuf([correct,...wrongArr.slice(0,3)]).forEach(c=>{
+    const btn=document.createElement('button');btn.className='ans-btn';
+    btn.innerHTML=`<span style="font-size:34px;font-family:'Fredoka One',cursive">${c}</span>`;
+    btn.onclick=()=>pickNum(btn,c,correct);
+    grid.appendChild(btn);
+  });
+  area.appendChild(grid);
+}
+
+// ── DINO GROUP GRID ───────────────────────────────────────────────────────
+function dinoGroupGrid(correct,wrongArr){
+  const area=document.getElementById('ans-area');
+  const grid=document.createElement('div');grid.className='answer-grid';
+  shuf([correct,...wrongArr.slice(0,3)]).forEach(c=>{
+    const btn=document.createElement('button');btn.className='ans-btn';
+    btn.innerHTML=`<div class="dino-row">${dinoHTML(c,'22px')}</div>`;
+    btn.onclick=()=>pickNum(btn,c,correct);
+    grid.appendChild(btn);
+  });
+  area.appendChild(grid);
+}
+
+// ── PICK ──────────────────────────────────────────────────────────────────
+function pickNum(btn,val,correct){
+  const h=document.getElementById('hint');
+  if(val===correct){
+    btn.className='ans-btn ok pop';
+    document.querySelectorAll('.ans-btn').forEach(b=>b.onclick=null);
+    addScore();
+    h.className='hint ok';
+    const t=cur.type;
+    if(t==='count') h.textContent=`Oui ! Il y a ${correct} dino${correct>1?'s':''} ! 🎉`;
+    else if(t==='assoc') h.textContent=`Bravo ! Le bon groupe a ${correct} dino${correct>1?'s':''} ! 🦕`;
+    else if(t==='add')   h.textContent=`${cur.a} + ${cur.b} = ${correct} ! 🎉`;
+    else if(t==='sub')   h.textContent=`${cur.a} − ${cur.b} = ${correct} ! 🎉`;
+    else if(t==='seq')   h.textContent=`Oui ! Le nombre manquant est ${correct} ! 🎉`;
+    else if(t==='egg'){
+      const ei=document.getElementById('egg-icon');if(ei)ei.textContent='🦕';
+      h.textContent=`Le nombre caché était ${correct} ! 🎉`;
+    }
+    else if(t==='share'){
+      for(let i=0;i<cur.caves;i++){const c=document.getElementById('cave-'+i);if(c)c.innerHTML=dinoHTML(correct,'18px')}
+      h.textContent=`${cur.total} ÷ ${cur.caves} = ${correct} dinos par grotte ! 🎉`;
+    }
+    document.getElementById('nxt').className='next-btn show';
+  } else {
+    btn.className='ans-btn bad';
+    h.className='hint err';
+    h.textContent='Pas tout à fait… essaie encore ! 🦖';
+    if(cur.type==='egg'&&eggPhase<cur.clues.length) setTimeout(()=>revealEggClue(false),700);
+    setTimeout(()=>{
+      btn.className='ans-btn';btn.onclick=()=>pickNum(btn,val,correct);
+      h.className='hint';h.textContent=hintText();
+    },700);
+  }
+}
+
+function hintText(){
+  const t=cur.type;
+  if(t==='count')return'Compte bien les dinos !';
+  if(t==='assoc')return'Cherche le bon groupe !';
+  if(t==='add')  return'Compte tous les dinos ensemble !';
+  if(t==='sub')  return'Compte ceux qui restent !';
+  if(t==='seq')  return'Regarde bien la suite !';
+  if(t==='egg')  return'Lis bien les indices !';
+  if(t==='share')return'Partage en parts égales !';
+  return'';
+}
+
+function addScore(){score+=10;document.getElementById('score').textContent=score}
+
+function showEnd(){
+  document.getElementById('game').style.display='none';
+  document.getElementById('end').style.display='flex';
+  document.getElementById('final-score').textContent=score+' / '+(order.length*10);
+}
+
+start();
+</script>
+</body>
+</html>
